@@ -1,0 +1,6 @@
+package-as: XiusDebug
+
+ignore:
+  - .github
+  - .gitignore
+  - "*.zip"

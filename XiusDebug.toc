@@ -1,8 +1,8 @@
-﻿## Interface: 16001
+﻿## Interface: 11508, 20505, 16001
 ## Title: |cffFFD100Xius|r Debug
 ## Notes: Unified Lua error and taint capture with a Xius-styled viewer. Type /xbug
 ## Author: Xius
-## Version: 1.1.3
+## Version: 1.1.4
 ## IconTexture: Interface\Icons\INV_Misc_PunchCards_Red
 ## SavedVariables: XiusDebugDB
 ## LoadSavedVariablesFirst: 1

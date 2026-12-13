@@ -1,63 +1,43 @@
 # Xius Debug
 
-**Xius Debug** is a lightweight, unified Lua error, secret-value, and combat-taint capture viewer for **World of Warcraft: Forever** and **Retail**.
+> Unified Lua error, secret-value, and combat-taint capture with a clean viewer.
 
-Built as a module for **Xius Core**, **Xius Debug** suppresses intrusive Blizzard error popups, tags the exact source addon, preserves full stack traces and local variables safely, and integrates directly into **Xius Core**'s settings workspace.
+## Overview
 
----
+**Xius Debug** catches Lua errors, secret-value failures, and blocked/tainted actions without the noisy Blizzard popup. It tags the source addon, keeps stack traces and locals readable, and opens a dark-mode viewer that fits the rest of the Xius suite.
 
-## Requirements
+Settings live inside **Xius Core**. Open the viewer with `/xbug`, or settings with `/xbug config`.
 
-- **[Xius Core](https://www.curseforge.com/wow/addons/xius-core)** *(Required)*
+## Features
 
----
+- **Unified capture** — Lua errors, secret-value errors, blocked/forbidden actions, stack overflows, and warnings
+- **Popup suppression & flood control** — Hides the red Blizzard popup, deduplicates repeats (`×N`), throttles bursts, and stores recent errors
+- **Clear classification** — Color-coded entry types with source-addon badges (Xius modules highlighted separately)
+- **Dark-mode viewer** — Movable, resizable, Esc-closable window with All Bugs / Current Session tabs, stack traces, locals toggle, mute, filters, and one-click Copy
+- **Smart chat alerts** — Throttled clickable chat link to jump to new errors; optional alert sound and out-of-combat auto-open
+- **Compatibility shim** — Keeps other addons that expect a global error handler working
+- **Optional minimap icon** — Left-click toggles the viewer; right-click opens settings
+- **Xius Core integration** — Settings panel registered in the shared `/xius` workspace
 
-## Core Features
+## Slash Commands
 
-- **Unified Error & Taint Capture (`/xbug`):** Captures Lua errors, secret-value errors, blocked or forbidden addon and macro actions, stack overflows, and Lua warnings safely through **Xius Core**'s secret-value service.
-- **Automatic Popup Suppression & Flood Protection:** Suppresses Blizzard's red error popup, automatically disables conflicting error capture addons, deduplicates repeat errors with an `×N` counter, throttles burst floods, and stores up to 50 errors.
-- **Clear Error Classification & Source Badges:** Color-codes every entry by type (**LUA ERROR**, **SECRET VALUE**, **TAINT / BLOCKED**, **STACK OVERFLOW**) and tags the responsible addon—highlighting **Xius** suite modules separately from Blizzard and third-party addons.
-- **Dark-Mode Error Viewer:** Movable, resizable, `Esc`-closable viewer featuring **All bugs** and **Current session** tabs, syntax-highlighted stack traces and local variables, a **Locals On/Off** toggle, per-error **Mute** (for the current session), an **All Addons / Xius Only** filter, `Shift`-click jump-to-first/newest navigation, and one-click **Copy**.
-- **Smart Notifications & Alerts:** Prints a throttled, clickable `[Xius Debug: N new errors]` chat link that jumps straight to the error, with optional alert sound and out-of-combat auto-open.
-- **Runtime Compatibility:** Provides a drop-in error-handler compatibility shim so other addons that query the global error grabber continue to work seamlessly.
-- **Xius Core Integration:** Registers its settings panel directly inside **Xius Core** (`/xius xbug`) with an optional standalone minimap icon.
+Primary command: `/xbug` (aliases: `/xdebug`, `/xiusdebug`)
 
----
-
-## Slash Commands & Controls
-
-| Action | Command / Input |
+| Command | Action |
 | :--- | :--- |
-| Toggle Error Viewer | `/xbug` |
-| Open Debug Settings | `/xbug config` *(or `/xius xbug`)* |
-| Wipe All Stored Errors | `/xbug wipe` |
-| Show Command Help | `/xbug help` |
-| Toggle Viewer *(if Minimap Icon enabled)* | `Left-Click` Minimap Icon |
-| Open Settings *(if Minimap Icon enabled)* | `Right-Click` Minimap Icon |
+| `/xbug` | Toggle the error viewer |
+| `/xbug config` | Open Debug settings in Xius Core |
+| `/xbug wipe` | Clear stored errors |
+| `/xbug help` | Show command help |
 
----
+## Dependencies
 
-## 🧩 More From Xius
+Requires **[Xius Core](https://github.com/XiusTV/XiusCore)** (`/xius`).
 
-- **[Xius Core](https://www.curseforge.com/wow/addons/xius-core)** — Central dark-mode settings hub, Quality of Life automation, Flight Map upgrade, and Account Gold tracker
-- **[Xius Debug](https://www.curseforge.com/wow/addons/xius-debug)** (`/xbug`) — Unified Lua error and taint capture viewer
-- **[Xius Gear Set](https://www.curseforge.com/wow/addons/xius-gear-set)** (`/xgear`) — Equipment manager, slot flyouts, gear automation, and trinket queue
-- **[Xius Instances](https://www.curseforge.com/wow/addons/xius-instances)** (`/xinst`) — Interactive dungeon maps, boss pins, loot viewer, and recommended routes
-- **[Xius It's Dead](https://www.curseforge.com/wow/addons/xius-its-dead)** (`/xdead`) — DoT kill prediction overlays on unit frames and nameplates
-- **[Xius Kill Streak](https://www.curseforge.com/wow/addons/xius-kill-streak)** (`/xkill`) — Ten-tier escalating PvE/PvP kill streak announcer
-- **[Xius Layer Swap](https://www.curseforge.com/wow/addons/xius-layer-swap)** (`/xlayer`) — Open-world layer detection, swap requests, and automated hosting
-- **[Xius Marks Bar](https://www.curseforge.com/wow/addons/xius-marks-bar)** (`/xmark`) — Compact raid marking bar, radial mark wheels, and pull timers
-- **[Xius Max Graphics](https://www.curseforge.com/wow/addons/xius-max-graphics)** (`/xgfx`) — Tiered graphics presets, color tints, and gathering/quest sparkles
-- **[Xius Spell Upgrade](https://www.curseforge.com/wow/addons/xius-spell-upgrade)** (`/xspell`) — Action-bar spell upgrade scanner and one-click upgrade workspace
-- **[Xius Threat Meter](https://www.curseforge.com/wow/addons/xius-threat-meter)** (`/xthreat`) — Real-time group threat meter and out-of-combat Ability Threat Estimator
-- **[Xius XP/Rep Tracker](https://www.curseforge.com/wow/addons/xius-xp-and-reputation-tracker)** (`/xxp`) — Movable XP, reputation, battleground record, and session telemetry HUD card
+## Compatibility
 
----
+Built for **WoW Forever**.
 
-## Author & Links
+## Author
 
-- **Author:** Xius
-- **GitHub:** [github.com/XiusTV](https://github.com/XiusTV)
-- **Twitch:** [twitch.tv/xiustv](https://www.twitch.tv/xiustv)
-
-*Built with AI-assisted development workflows.*
+**Xius** ([Twitch](https://www.twitch.tv/xiustv) | [GitHub](https://github.com/XiusTV))

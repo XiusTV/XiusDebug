@@ -20,8 +20,6 @@ if not _G.XiusCore then
     SLASH_XIUSDEBUG1 = "/xbug"
     SLASH_XIUSDEBUG2 = "/xdebug"
     SLASH_XIUSDEBUG3 = "/xiusdebug"
-    SlashCmdList.XIUSBUGSACK = CoreMissing
-    SLASH_XIUSBUGSACK1 = "/bugsack"
     return
 end
 
@@ -37,7 +35,7 @@ local UI = ns.UI
 
 Const.ADDON = addonName
 Const.TITLE = "Xius Debug"
-Const.VERSION = "1.1.1"
+Const.VERSION = "1.1.2"
 Const.DB_VERSION = 2
 -- Cap stored history so XiusDebugDB never bloats reload times.
 Const.MAX_ERRORS = 50
@@ -123,7 +121,7 @@ local function CopyDefaults(src, dst)
 end
 
 -- Cached once — avoids per-call format + table index churn in chat spam paths.
-Const.CHAT_PREFIX = Const.CHAT_PREFIX or "|cffd4a85aXius Debug:|r "
+Const.CHAT_PREFIX = Const.CHAT_PREFIX or "|cffFFD100[Xius Debug]|r "
 
 function Fn.Print(msg)
     if DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.AddMessage then
@@ -336,18 +334,8 @@ end
 
 SlashCmdList.XIUSDEBUG = SlashHandler
 SLASH_XIUSDEBUG1 = "/xbug"
--- Legacy aliases stay bound silently so old macros keep working.
 SLASH_XIUSDEBUG2 = "/xdebug"
 SLASH_XIUSDEBUG3 = "/xiusdebug"
-
-SlashCmdList.XIUSBUGSACK = function()
-    if not Fn.CoreReady() then
-        Fn.Print(ns.CORE_REQUIRED_MSG)
-        return
-    end
-    Fn.ToggleViewer()
-end
-SLASH_XIUSBUGSACK1 = "/bugsack"
 
 local boot = CreateFrame("Frame")
 boot:RegisterEvent("ADDON_LOADED")

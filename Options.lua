@@ -210,19 +210,42 @@ function Options.Setup()
 end
 
 function Options.Open()
+    local function openNow()
+        local Lib = SettingsLib()
+        if not Lib or not Lib.OpenModule then
+            Fn.Print(ns.CORE_REQUIRED_MSG)
+            return
+        end
+        if not Options.ready then
+            Options.Setup()
+        end
+        Lib:OpenModule("Debug")
+    end
     if Fn.InCombat() then
-        Fn.Print("Leave combat to open Debug settings.")
+        Fn.Print("Options open after combat.")
+        local core = _G.XiusCore
+        local gate = core and core.UseService and core:UseService("CombatGate")
+        if gate and gate.Defer then
+            gate:Defer("xdebug-open-options", openNow)
+            return
+        end
+        if not Options._openRegen then
+            local regen = CreateFrame("Frame")
+            regen:RegisterEvent("PLAYER_REGEN_ENABLED")
+            regen:SetScript("OnEvent", function(self)
+                if Options._openPending and not Fn.InCombat() then
+                    Options._openPending = nil
+                    openNow()
+                end
+                self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+            end)
+            Options._openRegen = regen
+        end
+        Options._openPending = true
+        Options._openRegen:RegisterEvent("PLAYER_REGEN_ENABLED")
         return
     end
-    local Lib = SettingsLib()
-    if not Lib or not Lib.OpenModule then
-        Fn.Print(ns.CORE_REQUIRED_MSG)
-        return
-    end
-    if not Options.ready then
-        Options.Setup()
-    end
-    Lib:OpenModule("Debug")
+    openNow()
 end
 
 -- Settings register exclusively through XiusCore's settings library.

@@ -148,6 +148,16 @@ local function CurrentList()
     return grabber.GetFilteredErrors(sessionId, mode, out)
 end
 
+function UI.SafeNum(v, fallback)
+    if issecretvalue and issecretvalue(v) then
+        return fallback
+    end
+    if type(v) ~= "number" then
+        return fallback
+    end
+    return v
+end
+
 local function SavePosition()
     local f = UI.frame
     local db = State.db
@@ -155,10 +165,19 @@ local function SavePosition()
         return
     end
     local point, _, relativePoint, x, y = f:GetPoint(1)
-    db.point = { point or "CENTER", relativePoint or "CENTER", x or 0, y or 80 }
-    db.width = math.floor(f:GetWidth() + 0.5)
-    db.height = math.floor(f:GetHeight() + 0.5)
-    db.scale = f:GetScale() or 1
+    if issecretvalue and (issecretvalue(point) or issecretvalue(relativePoint)) then
+        point, relativePoint = "CENTER", "CENTER"
+    end
+    db.point = { point or "CENTER", relativePoint or "CENTER", UI.SafeNum(x, 0), UI.SafeNum(y, 80) }
+    local w = UI.SafeNum(f:GetWidth())
+    local h = UI.SafeNum(f:GetHeight())
+    if w and w > 0 then
+        db.width = math.floor(w + 0.5)
+    end
+    if h and h > 0 then
+        db.height = math.floor(h + 0.5)
+    end
+    db.scale = UI.SafeNum(f:GetScale(), 1)
 end
 
 local function ApplySavedSize()
@@ -231,7 +250,7 @@ local function FitEditWidth()
     local edit = UI.edit
     local inset = UI.inset
     if f and edit then
-        local w = inset and inset:GetWidth() or f:GetWidth()
+        local w = UI.SafeNum(inset and inset:GetWidth() or f:GetWidth(), 740)
         edit:SetWidth(math.max(200, w - 40))
     end
 end

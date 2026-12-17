@@ -1,7 +1,7 @@
 --[[
     Xius Debug — Core
     Namespace, defaults, saved variables, slash commands, and shared helpers.
-    Forever 16001 / Retail API. Lua 5.1 safe (namespace tables keep file-scope locals low).
+    Modern / Retail API. Lua 5.1 safe (namespace tables keep file-scope locals low).
 ]]
 
 local addonName, ns = ...
@@ -35,14 +35,14 @@ local UI = ns.UI
 
 Const.ADDON = addonName
 Const.TITLE = "Xius Debug"
-Const.VERSION = "1.1.2"
+Const.VERSION = "1.2.0"
 Const.DB_VERSION = 2
 -- Cap stored history so XiusDebugDB never bloats reload times.
 Const.MAX_ERRORS = 50
 Const.WHITE = "Interface\\Buttons\\WHITE8X8"
 
 --[[
-    Taint / tooltip policy (Forever 16001):
+    Taint / tooltip policy:
     - Never call SetAttribute on protected Blizzard frames (especially in combat).
     - Never register TooltipDataProcessor (no tooltip post-call loops).
     - Never SetHyperlink / SetBagItem / C_TooltipInfo from this addon.

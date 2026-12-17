@@ -1,6 +1,6 @@
 --[[
     Xius Debug — Grabber
-    Silent Lua error / taint / blocked-action capture with BugGrabber-compatible shims.
+    Silent Lua error, taint, and blocked-action capture.
     Classifies error type, detects source addon, and honors session mutes / suite filter.
 ]]
 
@@ -50,18 +50,7 @@ local lastWarningTime = 0
 local nextId = 1
 local freePool = {}
 local owningHandler = false
-local externalBugGrabber = nil
 local filterBuf = {}
-
-do
-    local disable = C_AddOns and C_AddOns.DisableAddOn
-    if type(disable) == "function" then
-        pcall(disable, "!BugGrabber")
-        pcall(disable, "BugSack")
-        pcall(disable, "!Swatter")
-        pcall(disable, "!ImprovedErrorFrame")
-    end
-end
 
 -----------------------------------------------------------------------
 -- Helpers
@@ -348,7 +337,6 @@ end
 
 local function Notify(errorObject, isNew)
     if EventRegistry and EventRegistry.TriggerEvent then
-        pcall(EventRegistry.TriggerEvent, EventRegistry, "BugGrabber.BugGrabbed", tostring(errorObject))
         pcall(EventRegistry.TriggerEvent, EventRegistry, "XiusDebug.BugGrabbed", errorObject)
     end
     if isNew then
@@ -411,7 +399,7 @@ local function GrabErrorBody(errorMessage, isSimple, forcedType)
     if errorMessage == "" then
         return
     end
-    if find(errorMessage, "XiusDebug", 1, true) or find(errorMessage, "BugGrabber", 1, true) then
+    if find(errorMessage, "XiusDebug", 1, true) then
         return
     end
 
@@ -535,7 +523,7 @@ function Grabber.GetFilteredErrors(sessionId, filterMode, into)
 end
 
 -----------------------------------------------------------------------
--- Public / BugGrabber-compatible API
+-- Public API
 -----------------------------------------------------------------------
 
 function Grabber.GetDB()
@@ -759,49 +747,10 @@ do
 end
 
 -----------------------------------------------------------------------
--- Install error handler + BugGrabber shim
+-- Install error handler
 -----------------------------------------------------------------------
 
 local function InstallHandler()
-    if _G.BugGrabber and not owningHandler then
-        externalBugGrabber = _G.BugGrabber
-        if EventRegistry and EventRegistry.RegisterCallback then
-            EventRegistry:RegisterCallback("BugGrabber.BugGrabbed", function(_, tableID)
-                if not externalBugGrabber or not externalBugGrabber.GetErrorByID then
-                    return
-                end
-                local err = externalBugGrabber:GetErrorByID(tableID)
-                if not err then
-                    return
-                end
-                local key = ErrorKey(err.message, err.stack)
-                if Grabber.IsMuted(key) then
-                    return
-                end
-                local db = ErrorsDB()
-                if not FindByKey(db, key) then
-                    local copy = AcquireErrorTable()
-                    copy.message = SafeString(err.message)
-                    copy.stack = SafeString(err.stack)
-                    copy.locals = SafeString(err.locals)
-                    copy.session = SessionId()
-                    copy.time = err.time or time()
-                    copy.counter = err.counter or 1
-                    copy.id = nextId
-                    copy._key = key
-                    EnrichError(copy, copy.message, copy.stack, false, nil)
-                    nextId = nextId + 1
-                    StoreError(copy)
-                    Notify(copy, true)
-                end
-            end, {})
-        end
-        if EventRegistry and EventRegistry.TriggerEvent then
-            pcall(EventRegistry.TriggerEvent, EventRegistry, "BugGrabber.DisplayRegistered")
-        end
-        return
-    end
-
     owningHandler = true
     real_seterrorhandler(function(msg)
         -- pcall so a failure inside capture never re-enters the error handler.
@@ -825,47 +774,6 @@ if EventRegistry and EventRegistry.RegisterCallback then
             ns.UI.Open()
         end
     end, {})
-end
-
-if not _G.BugGrabber then
-    local api = {
-        StoreError = function(_, err)
-            Grabber.StoreError(err)
-        end,
-        GetErrorByID = function(_, id)
-            return Grabber.GetErrorByID(id)
-        end,
-        GetErrorByPlayerAndID = function(_, player, id)
-            return Grabber.GetErrorByID(id)
-        end,
-        Reset = function()
-            Grabber.Reset()
-        end,
-        GetDB = function()
-            return Grabber.GetDB()
-        end,
-        GetSessionId = function()
-            return Grabber.GetSessionId()
-        end,
-        IsPaused = function()
-            return Grabber.IsPaused()
-        end,
-        GetChatLink = function(_, err)
-            return Grabber.GetChatLink(err)
-        end,
-        HandleBugLink = function(_, _, tableId)
-            local err = Grabber.GetErrorByID(tableId)
-            if err and ns.UI and ns.UI.OpenToId then
-                ns.UI.OpenToId(err.id)
-            end
-        end,
-    }
-    _G.BugGrabber = setmetatable({}, {
-        __index = api,
-        __newindex = function() end,
-        __metatable = false,
-    })
-    _G.MAX_BUGGRABBER_ERRORS = MAX
 end
 
 _G.XiusDebug = _G.XiusDebug or ns

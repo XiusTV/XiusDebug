@@ -1,6 +1,6 @@
 --[[
     Xius Debug — Viewer
-    BasicFrameTemplateWithInset Blizzard window (Forever 16001 / Retail).
+    BasicFrameTemplateWithInset Blizzard window.
     Filter, mute, type/source badges, Copy, ESC + resize.
 ]]
 
@@ -149,7 +149,7 @@ local function CurrentList()
 end
 
 function UI.SafeNum(v, fallback)
-    if issecretvalue and issecretvalue(v) then
+    if Fn and Fn.IsSecret and Fn.IsSecret(v) then
         return fallback
     end
     if type(v) ~= "number" then
@@ -165,7 +165,7 @@ local function SavePosition()
         return
     end
     local point, _, relativePoint, x, y = f:GetPoint(1)
-    if issecretvalue and (issecretvalue(point) or issecretvalue(relativePoint)) then
+    if Fn and Fn.IsSecret and (Fn.IsSecret(point) or Fn.IsSecret(relativePoint)) then
         point, relativePoint = "CENTER", "CENTER"
     end
     db.point = { point or "CENTER", relativePoint or "CENTER", UI.SafeNum(x, 0), UI.SafeNum(y, 80) }
@@ -723,7 +723,7 @@ local function CreateWindow()
     banner:Hide()
     UI.copyBanner = banner
 
-    -- Bottom tabs (Forever 16001 / Retail: PanelTabButtonTemplate, never Classic CharacterFrameTabButtonTemplate)
+    -- Bottom tabs (PanelTabButtonTemplate, never Classic CharacterFrameTabButtonTemplate)
     local function MakeTab(id, label, after)
         local tab
         local ok = pcall(function()

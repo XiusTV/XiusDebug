@@ -35,7 +35,7 @@ local UI = ns.UI
 
 Const.ADDON = addonName
 Const.TITLE = "Xius Debug"
-Const.VERSION = "1.2.0"
+Const.VERSION = "1.3.0"
 Const.DB_VERSION = 2
 -- Cap stored history so XiusDebugDB never bloats reload times.
 Const.MAX_ERRORS = 50
@@ -378,5 +378,3 @@ Fn.EnsureDB()
 if State.db and type(State.db.session) == "number" and State.sessionId == 0 then
     State.sessionId = State.db.session
 end
-
-_G.XiusDebug = ns

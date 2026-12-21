@@ -776,7 +776,6 @@ if EventRegistry and EventRegistry.RegisterCallback then
     end, {})
 end
 
-_G.XiusDebug = _G.XiusDebug or ns
 ns.FormatError = function(_, err)
     if ns.UI and ns.UI.FormatError then
         return ns.UI.FormatError(err)

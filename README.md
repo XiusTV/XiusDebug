@@ -15,7 +15,7 @@ Settings live inside **Xius Core**. Open the viewer with `/xbug`, or settings wi
 - **Clear classification** — Color-coded entry types with source-addon badges (Xius modules highlighted separately)
 - **Dark-mode viewer** — Movable, resizable, Esc-closable window with All Bugs / Current Session tabs, stack traces, locals toggle, mute, filters, and one-click Copy
 - **Smart chat alerts** — Throttled clickable chat link to jump to new errors; optional alert sound and out-of-combat auto-open
-- **Compatibility shim** — Keeps other addons that expect a global error handler working
+- **Error handler** — Keeps the global Lua error handler in place while Xius Debug captures errors
 - **Optional minimap icon** — Left-click toggles the viewer; right-click opens settings
 - **Xius Core integration** — Settings panel registered in the shared `/xius` workspace
 
@@ -41,7 +41,7 @@ Built for **WoW Forever**.
 ## More from Xius
 
 - **[Xius Core](https://www.curseforge.com/wow/addons/xius-core):** Central configuration hub and QoL suite.
-- **[Xius Tooltip](https://www.curseforge.com/wow/addons/xius-tooltip):** Classic unit and item tooltips with GearScore, class borders, and docked bars.
+- **[Xius Tooltip](https://www.curseforge.com/wow/addons/xius-tooltip):** Classic unit and item tooltips with Gear Rating, class borders, and docked bars.
 - **[Xius Threat Meter](https://www.curseforge.com/wow/addons/xius-threat-meter):** Lightweight aggro tracking.
 - **[Xius XP & Rep Tracker](https://www.curseforge.com/wow/addons/xius-xp-and-reputation-tracker):** Session progress monitoring.
 - **[Xius Marks Bar](https://www.curseforge.com/wow/addons/xius-marks-bar):** Compact raid marking.

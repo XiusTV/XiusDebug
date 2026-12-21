@@ -2,14 +2,13 @@
 ## Title: |cffFFD100Xius|r Debug
 ## Notes: Unified Lua error and taint capture with a Xius-styled viewer. Type /xbug
 ## Author: Xius
-## Version: 1.2.0
+## Version: 1.3.0
 ## IconTexture: Interface\Icons\INV_Misc_PunchCards_Red
 ## SavedVariables: XiusDebugDB
 ## LoadSavedVariablesFirst: 1
 ## Group: XiusCore
 ## X-Part-Of: XiusCore
 ## Dependencies: XiusCore
-## AllowLoadGameType: forever, camelot
 ## DefaultState: enabled
 Core.lua
 Grabber.lua

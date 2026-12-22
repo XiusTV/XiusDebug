@@ -59,10 +59,16 @@ Const.ALERT_SOUND = 8959 -- SOUNDKIT.RAID_WARNING
 -- Known Xius suite folder names for the "Xius Suite Only" filter.
 Const.XIUS_SUITE = {
     XiusCore = true,
+    XiusBuffTracker = true,
     XiusDebug = true,
+    XiusFrames = true,
     XiusItsDead = true,
     XiusGearSet = true,
     XiusInstances = true,
+    XiusLFG = true,
+    XiusMaps = true,
+    XiusOneBank = true,
+    XiusTooltip = true,
     XiusXPRepTracker = true,
     XiusThreatMeter = true,
     XiusMaxGraphics = true,
@@ -351,6 +357,7 @@ boot:SetScript("OnEvent", function(self, event, name)
         if ns.Options and ns.Options.OnLoaded then
             ns.Options.OnLoaded()
         end
+        self:UnregisterEvent("ADDON_LOADED")
     elseif event == "PLAYER_LOGIN" then
         if not State.ready then
             Fn.EnsureDB()

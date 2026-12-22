@@ -540,6 +540,9 @@ end
 
 function Grabber.GetErrorByID(tableID)
     local db = ErrorsDB()
+    if not db then
+        return nil
+    end
     local want = tostring(tableID)
     for i = #db, 1, -1 do
         local err = db[i]
@@ -551,6 +554,9 @@ end
 
 function Grabber.GetErrors(sessionId)
     local db = ErrorsDB()
+    if not db then
+        return {}
+    end
     if not sessionId then
         return db
     end
@@ -593,9 +599,11 @@ end
 
 function Grabber.Reset()
     local db = ErrorsDB()
-    for i = #db, 1, -1 do
-        RecycleErrorTable(db[i])
-        db[i] = nil
+    if db then
+        for i = #db, 1, -1 do
+            RecycleErrorTable(db[i])
+            db[i] = nil
+        end
     end
     if State.db then
         State.db.errors = db
@@ -678,7 +686,7 @@ end
 
 local badAddons = {}
 
-function events.ADDON_ACTION_FORBIDDEN(addonNameArg, addonFunc)
+local function RecordAddonTaint(tag, addonNameArg, addonFunc)
     if not ShouldCaptureTaint() then
         return
     end
@@ -686,21 +694,28 @@ function events.ADDON_ACTION_FORBIDDEN(addonNameArg, addonFunc)
     if name == "" then
         name = "<name>"
     end
-    if badAddons[name] then
+    local key = tag .. ":" .. name
+    if badAddons[key] then
         return
     end
-    badAddons[name] = true
+    badAddons[key] = true
     local fnName = SafeString(addonFunc)
     if fnName == "" then
         fnName = "<func>"
     end
-    GrabError(format("[ADDON_ACTION_FORBIDDEN] AddOn '%s' tried to call the protected function '%s'.",
-        name, fnName), true, "taint")
+    GrabError(format("[%s] AddOn '%s' tried to call the protected function '%s'.",
+        tag, name, fnName), true, "taint")
 end
 
-events.ADDON_ACTION_BLOCKED = events.ADDON_ACTION_FORBIDDEN
+function events.ADDON_ACTION_FORBIDDEN(addonNameArg, addonFunc)
+    RecordAddonTaint("ADDON_ACTION_FORBIDDEN", addonNameArg, addonFunc)
+end
 
-function events.MACRO_ACTION_FORBIDDEN(funcName)
+function events.ADDON_ACTION_BLOCKED(addonNameArg, addonFunc)
+    RecordAddonTaint("ADDON_ACTION_BLOCKED", addonNameArg, addonFunc)
+end
+
+local function RecordMacroTaint(tag, funcName)
     if not ShouldCaptureTaint() then
         return
     end
@@ -708,11 +723,17 @@ function events.MACRO_ACTION_FORBIDDEN(funcName)
     if fnName == "" then
         fnName = "<func>"
     end
-    GrabError(format("[MACRO_ACTION_FORBIDDEN] Macro tried to call the protected function '%s'.",
-        fnName), true, "taint")
+    GrabError(format("[%s] Macro tried to call the protected function '%s'.",
+        tag, fnName), true, "taint")
 end
 
-events.MACRO_ACTION_BLOCKED = events.MACRO_ACTION_FORBIDDEN
+function events.MACRO_ACTION_FORBIDDEN(funcName)
+    RecordMacroTaint("MACRO_ACTION_FORBIDDEN", funcName)
+end
+
+function events.MACRO_ACTION_BLOCKED(funcName)
+    RecordMacroTaint("MACRO_ACTION_BLOCKED", funcName)
+end
 
 function events.LUA_WARNING(warningText, ...)
     local text = warningText
